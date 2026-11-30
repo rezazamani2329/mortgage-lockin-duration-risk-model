@@ -1,14 +1,20 @@
-# Pricing GSE Credit Risk Transfer Notes — Freddie Mac STACR 2026-DNA1
+# Mortgage Lock-In, Duration, and the Cost of Credit Risk Transfer
 
-UC Berkeley MFE · MFE230M Asset Securitization (ABSM) · Fall 2026 · Final Project
-**Instructor:** Professor Nancy Wallace, UC Berkeley Haas School of Business
-**Team:** Al Yazid Bensaid, Coco Ma, Smarajit Paul Choudhury, Haocheng Sun, Reza Zamani
+Evidence from Freddie Mac STACR 2026-DNA1
+
+**Author:** Reza Zamani, UC Berkeley Haas School of Business (Master of Financial Engineering)
+**Research supervision:** Professor Nancy Wallace, UC Berkeley Haas School of Business
+
+This repository holds the code, data and results for my research on how mortgage rate lock-in
+changes the duration of credit risk transfer (CRT) notes and what that does to the cost of
+transferring credit risk. It grew out of a Fall 2026 MFE230M (Asset Securitization) project on
+the same deal; that pricing model is kept below as the base the research builds on.
 
 ---
 
 ## Contents
 
-1. [Project parts and team](#1-project-parts-and-team)
+1. [The research](#1-the-research)
 2. [Purpose](#2-purpose)
 3. [Research questions](#3-research-questions)
 4. [Hypotheses](#4-hypotheses)
@@ -21,23 +27,60 @@ UC Berkeley MFE · MFE230M Asset Securitization (ABSM) · Fall 2026 · Final Pro
 11. [Limitations and open items](#11-limitations-and-open-items)
 12. [Repository layout](#12-repository-layout)
 13. [How to reproduce](#13-how-to-reproduce)
-14. [Deliverables](#14-deliverables)
 
 ---
 
-## 1. Project parts and team
+## 1. The research
 
-| Part | Owner | Main files |
+**Question.** Borrowers in the STACR 2026-DNA1 pool pay about 6.76% while new mortgages cost
+about 7.28%, so most of them have no reason to refinance and are less willing to move. This
+"lock-in" slows prepayment. CRT notes are paid down by prepayments, so slower prepayment
+lengthens their life. The paper asks how much lock-in and the rate path extend the duration of
+the offered notes, how the February 2031 optional call limits that extension, and what it all
+costs Freddie Mac to transfer the credit risk.
+
+**Approach.** Prepayment is scaled by `exp(−γ × rate gap)`, where the rate gap is the market
+rate minus the borrower's coupon. γ is estimated on the Freddie Mac Single-Family Loan-Level
+Dataset (2000–2026) and compared with the FHFA estimate (γ = 0.20, FHFA WP 24-03). The pool and
+the waterfall are then run on rate paths of −1 pp, flat and +1 pp, with and without the call, to
+measure weighted average life (WAL), spread duration and the dollar cost of risk transfer.
+
+**Main results so far.**
+
+| Result | Value | Source |
 |---|---|---|
-| 1–2. Deal structure and cash-flow rules | Al Yazid Bensaid | `docs/structure.md`, `docs/cashflows.md` |
-| Loan data cleaning, class factors, and final validation | Haocheng Sun | `src/clean.py`, `notebooks/01_clean.ipynb`, `docs/validation.md`, `tests/test_output_validation.py`, `data/bloomberg_validation/` |
-| 3a. Default and prepayment model, calibration, pool projection | Reza Zamani | `src/prepayment.py`, `src/credit_model.py`, `src/calibration.py`, `src/freddie.py`, `src/collateral_projection.py`, `src/export_results.py`, `notebooks/02_prepayment_and_credit_model.ipynb`, `notebooks/03_collateral_projection.ipynb`, `notebooks/04_model_functions_walkthrough.ipynb`, `notebooks/05_calibration_results.ipynb`, `notebooks/06_freddie.ipynb`, `notebooks/07_calibration_step_by_step.ipynb`, `notebooks/08_export_results.ipynb` |
-| Rate and house-price scenarios | Coco Ma | `src/scenarios.py`, `src/market_data.py`, `data/scenarios/` |
-| 2–3b. Waterfall and pricing | Smarajit Paul Choudhury | `src/waterfall.py`, `src/pricing.py`, `src/run_waterfall_pricing.py` |
-| 4. Recommendations, report and slides | Team | `report/` |
+| Lock-in strength γ, 2022–2026 | 0.025 (s.e. 0.009); 0.03–0.09 across methods, well below FHFA's 0.20 | `outputs/tables/lockin_estimates.csv`, `inference_gamma_summary.csv` |
+| M-2B WAL at +1 pp rates, with the 2031 call | 4.40 years in every lock-in case (the call caps it) | `duration_wal_call_vs_no_call.csv` |
+| M-2B WAL at +1 pp, no call (no / estimated / FHFA lock-in) | 7.40 / 7.64 / 9.22 years | same |
+| M-2B spread duration at +1 pp: call vs. no call | 3.98 vs. 6.2–7.5 | `duration_spread.csv` |
+| Net cost of risk transfer on the offered notes (PV) | about $6.8mm base; $10.4–11.1mm at +1 pp with the call; $12.4–14.9mm without it | `call_value_totals.csv` |
+| Offered-note write-downs | none in any rate scenario | `robustness_828.csv` |
 
-**Notebooks** (`notebooks/`, with `.py` copies in `notebooks/scripts/`). Every code cell has a
-markdown note above (what it does) and below (what it shows), plus Q&A.
+So the duration of CRT notes is driven mainly by the rate path and the call. Lock-in adds to the
+extension, and matters most when the call is not exercised. The notes float over SOFR, so their
+effective (rate) duration is near zero: rate risk shows up as extension risk instead.
+
+**Research notebooks** (`notebooks/`, with `.py` copies in `notebooks/scripts/`):
+
+| Notebook | Content |
+|---|---|
+| `09_lockin` | Rate gap of the DNA1 pool; lock-in estimated on Freddie Mac data; WALs with lock-in |
+| `10_no_call_duration` | Extending cash flows past the call to the 2046 maturity; WAL and spread duration with and without the call |
+| `11_call_value` | Dollar cost of risk transfer and the value of the call |
+| `scripts/12_robustness.py` | Robustness: lock-in strength, rate-shift size, house-price crash |
+| `scripts/13_inference.py`, `scripts/14_bands.py` | Standard errors for γ, a kinked lock-in test, forecast bands |
+
+Code: `src/lockin.py`, `src/lockin_inference.py`, `src/duration.py`, `src/call_value.py`, with
+lock-in added to `src/prepayment.py` and `src/calibration.py`.
+
+![Rate gap of the DNA1 pool](outputs/figures/09_1_rate_gap_dna1.png)
+
+![M-2B balance with and without the call](outputs/figures/10_2_m2b_balance_call_vs_no_call.png)
+
+![Extra cost of risk transfer without the call](outputs/figures/11_1_extra_cost_no_call.png)
+
+**Base model notebooks** (pricing model the research builds on). Every code cell has a markdown
+note above (what it does) and below (what it shows), plus Q&A.
 
 | Notebook | Content |
 |---|---|
@@ -57,8 +100,8 @@ from Freddie Mac to private investors. Investors do not buy mortgages. They buy 
 notes (SOFR + spread) issued by a trust, and their principal is written down if loans in a
 **reference pool** of Freddie Mac mortgages suffer losses.
 
-The project acts as a consultant advising prospective investors in **STACR 2026-DNA1**,
-classes **A-1, M-1 and M-2** (M-2A and M-2B). We:
+The base model prices **STACR 2026-DNA1**, classes **A-1, M-1 and M-2** (M-2A and M-2B), for
+prospective investors. It:
 
 1. describe the organizational structure and investor protections;
 2. lay out the cash-flow rules (the waterfall) for the collateral and the notes;
@@ -146,9 +189,9 @@ scenario's total loss.
 | Freddie Mac Single-Family Loan-Level Dataset, sample files, 27 vintages | Freddie Mac | Calibrating prepayment, default and severity | No: too large for GitHub (download from Freddie Mac) |
 | FHFA purchase-only HPI (`HPIPONM226S`), PMMS 30-year rate (`MORTGAGE30US`) | FRED | Mark-to-market LTV, refinance incentive | Yes: `data/raw/*.csv` |
 | SOFR, Fed funds, 2y and 10y Treasuries (with HPI and PMMS) | FRED | Scenario generation, SOFR coupons | No: `python -m src.scenarios --download` saves them to `data/market/` |
-| Bloomberg market data as of October 2, 2026: DES, PDI, CLP and CFT screens; bid/ask prices, discount margins, WALs, factors and ratings by class | Bloomberg, collected by Haocheng Sun | Validating balances, WALs and prices ([§8.3](#83-validation-against-bloomberg)) | Yes: `data/bloomberg_validation/` |
+| Bloomberg market data as of October 2, 2026: DES, PDI, CLP and CFT screens; bid/ask prices, discount margins, WALs, factors and ratings by class | Bloomberg | Validating balances, WALs and prices ([§8.3](#83-validation-against-bloomberg)) | Yes: `data/bloomberg_validation/` |
 | PPM and Capital Contribution Agreement | Freddie Mac | Deal rules | `docs/reference/` |
-| Class factors, September 2026 | Bloomberg, validated by Haocheng Sun | Current class balances | Constants in `src/waterfall.py` |
+| Class factors, September 2026 | Bloomberg | Current class balances | Constants in `src/waterfall.py` |
 
 Files expected locally:
 
@@ -168,8 +211,8 @@ Result tables, figures and pool cash flows are committed as well.
  data/raw ─► clean ─► calibrate ─► scenarios ─► project pool ─► waterfall ─► price
              src/       src/          src/          src/              src/          src/
              clean.py   calibration   scenarios.py  collateral_       waterfall.py  pricing.py
-                        .py, freddie  (Coco)        projection.py     (Smarajit)    (Smarajit)
-                        .py           (Reza)        (Reza)
+                        .py, freddie                projection.py
+                        .py
 ```
 
 ### 7.1 Data cleaning (`src/clean.py`)
@@ -208,7 +251,7 @@ least squares on CPR by incentive bucket; defaults by Poisson GLM with a loan-mo
 offset; severity by UPB-weighted least squares on 17,389 actual liquidations (from 22,598
 default spells). Parameters: `outputs/tables/fitted_params.csv`.
 
-### 7.5 Scenarios (`src/scenarios.py`, Coco Ma)
+### 7.5 Scenarios (`src/scenarios.py`)
 Five monthly factors (short rate, 2y and 10y Treasury, mortgage–10y spread, HPI growth) follow
 AR(1) processes fitted on 2000–2026 data. 20,000 paths are simulated with a 6-month block
 bootstrap of joint residuals, from the October 3, 2026 valuation date to the February 2031 call.
@@ -232,7 +275,7 @@ then prepayments (SMM × remaining balance). Output per scenario, months 1–53
 prepayments, credit events, losses, modification losses, distressed balance and ending
 balance. Column definitions: `outputs/HANDOFF_SMARAJIT.md`.
 
-### 7.7 Waterfall (`src/waterfall.py`, `src/run_waterfall_pricing.py`, Smarajit Paul Choudhury)
+### 7.7 Waterfall (`src/waterfall.py`, `src/run_waterfall_pricing.py`)
 Implements the PPM rules from payment 8 onward: bottom-up loss allocation with each offered
 class paired with its H piece; modification losses interest-first; senior/subordinate principal
 split by the triggers; the A-1 reduction schedule and post-payment-36 priority; Recovery
@@ -323,7 +366,7 @@ M-2B's paydown is pushed out by about a year:
 
 ### 8.3 Validation against Bloomberg
 
-Haocheng Sun ran a final validation of the saved outputs (`docs/validation.md`).
+The saved outputs are validated in `docs/validation.md`.
 
 **Output checks** (`tests/test_output_validation.py`, 16 tests, all passing). For every scenario,
 the tests check that:
@@ -345,7 +388,7 @@ the tests check that:
 | M-2B | 1.0000 | 3.48 | 2.82 (2.70–3.84) | 98.761 / 99.148  | 157 bp | 130 bp | 162 bp | 154 bp |
 
 "DM on our cash flows" is the discount margin that makes our projected cash flows worth the
-Bloomberg ask price (plus ~0.10–0.11 of accrued interest), using Coco's SOFR path.
+Bloomberg ask price (plus ~0.10–0.11 of accrued interest), using the scenario SOFR path.
 
 - **Balances match.** Bloomberg factors and balances equal the ones the waterfall uses for every
   class. (One sheet in the Bloomberg workbook still flags M-1 against an older $164.13mm
@@ -384,7 +427,7 @@ Bloomberg ask price (plus ~0.10–0.11 of accrued interest), using Coco's SOFR p
 
 All figures are in `outputs/figures/`.
 The `codebook_*.png` charts come from the STACR DNA1 Codebook (`stacr-codebook.html`), a
-companion page Smarajit Paul Choudhury built for this repo; they use the same September-tape outputs.
+companion page for this repo; they use the same September-tape outputs.
 
 | Figure | What it shows |
 |---|---|
@@ -400,7 +443,7 @@ companion page Smarajit Paul Choudhury built for this repo; they use the same Se
 | `05_6_severity_fit.png` | Calibration: observed vs. fitted severity |
 | `01_3_distributions_that_drive_your_model.png` | Pool distributions that drive the model |
 | `04_*.png`, `06_*.png`, `07_*.png` | Step-by-step model and calibration walk-throughs |
-| `codebook_01` … `codebook_14` | Teaching and result charts from Smarajit Paul Choudhury's STACR DNA1 Codebook page, embedded in the sections above: money flow, tranche stack, scheduled principal, SOFR paths, month-9 loss and principal split, Subordinate Percentage, M-2B cash flows, DM bisection, cumulative loss vs. attachment, defaults vs. recoveries, price vs. DM, note balances, M-2B extension |
+| `codebook_01` … `codebook_14` | Teaching and result charts from the STACR DNA1 Codebook page, embedded in the sections above: money flow, tranche stack, scheduled principal, SOFR paths, month-9 loss and principal split, Subordinate Percentage, M-2B cash flows, DM bisection, cumulative loss vs. attachment, defaults vs. recoveries, price vs. DM, note balances, M-2B extension |
 
 **Scenario paths**
 
@@ -471,15 +514,14 @@ companion page Smarajit Paul Choudhury built for this repo; they use the same Se
 ├── data/
 │   ├── raw/                  # STACR loan tapes, FRED HPI and PMMS (Freddie SF files stay local)
 │   ├── processed/            # cleaned tape (gitignored)
-│   ├── scenarios/            # Coco's scenario paths, pricing rates, diagnostics
+│   ├── scenarios/            # scenario paths, pricing rates, diagnostics
 │   └── bloomberg_validation/ # Bloomberg screens and market data, October 2, 2026
 ├── docs/             # structure.md, cashflows.md, waterfall_pricing.md, validation.md, reference PDFs
-├── notebooks/        # 01–08, plus notebooks/scripts/*.py
+├── notebooks/        # 01–11, plus notebooks/scripts/*.py (01–14)
 ├── outputs/
 │   ├── tables/       # all result CSVs
 │   ├── figures/      # all PNG figures
 │   └── pool_cf_*.parquet, HANDOFF_SMARAJIT.md
-├── report/           # written-summary outline and slides
 ├── src/              # model code
 └── tests/            # pytest suite
 ```
@@ -503,7 +545,3 @@ Step 1 uses the loan tape in `data/raw/`. Steps 3 and 4 also need the Freddie Ma
 files, which are not in the repository. Step 5 and the output validation tests run from the
 committed `outputs/tables/`, so they work from a fresh clone.
 
-## 14. Deliverables
-
-- Oral presentation: 5–8 slides (`report/slides/`)
-- Written summary: 5–10 pages, slides in an appendix (`report/`, outline in `report/outline.md`)
