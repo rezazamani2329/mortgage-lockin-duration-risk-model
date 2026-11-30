@@ -7,8 +7,7 @@ Evidence from Freddie Mac STACR 2026-DNA1
 
 This repository holds the code, data and results for my research on how mortgage rate lock-in
 changes the duration of credit risk transfer (CRT) notes and what that does to the cost of
-transferring credit risk. It grew out of a Fall 2026 MFE230M (Asset Securitization) project on
-the same deal; that pricing model is kept below as the base the research builds on.
+transferring credit risk. The base pricing model for the deal is described below.
 
 ---
 
