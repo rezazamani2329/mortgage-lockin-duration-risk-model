@@ -66,7 +66,7 @@ def test_good_scenario_prepays_faster_and_loses_less():
     assert res["good"]["losses"].sum() <= res["base"]["losses"].sum()
 
 
-def test_load_scenarios_reads_coco_format(tmp_path):
+def test_load_scenarios_reads_scenario_format(tmp_path):
     from src.collateral_projection import load_scenarios
     n = 3
     rows = [("base", m, 7.0 + 0.1 * m, 200.0 * (1 + 0.01 * m)) for m in range(n + 1)]

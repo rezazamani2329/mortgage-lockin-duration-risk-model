@@ -30,7 +30,7 @@ The validation was performed at three levels:
   identities reconcile to floating-point tolerance.
 - No negative ending tranche balances were observed.
 - No principal writedowns were observed on the offered classes A-1, M-1,
-  M-2A, or M-2B in the four team scenarios.
+  M-2A, or M-2B in the four scenarios.
 - Persisted pricing results are monotone in discount margin: price at 0 bp DM
   > price at 100 bp DM > price at 200 bp DM.
 - Bloomberg WAL observations fall within the model scenario ranges, providing

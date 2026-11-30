@@ -117,7 +117,7 @@ def copy_tranches(tranches: Sequence[Tranche]) -> list[Tranche]:
 def current_tranches(pool_balance: float | None = None) -> list[Tranche]:
     """Return the post-September-2026 tranche state.
 
-    Current balances are supplied by the team handoff and retain the original
+    Current balances are supplied by the collateral handoff and retain the original
     legal balances for A-1 scheduling and loss-history caps. When the caller's
     starting pool balance is given, A-H (the residual) is set so the stack equals
     it exactly. The pool must be within POOL_BALANCE_TOLERANCE of the September
@@ -188,7 +188,7 @@ def _allocate_reduction(
 
 # Balances after the Sep 2026 Payment Date (7th payment), to start the waterfall
 # from the post-September pool. Offered-class factors were validated against
-# Bloomberg PDI by Haocheng Sun. H twins use the same factor as their offered
+# Bloomberg PDI. H twins use the same factor as their offered
 # class; A-H is the residual that makes the full stack equal the current pool.
 # In particular, M-1 uses the Sep factor 0.571984481, not the Aug factor
 # 0.594889779 that appeared in the earlier estimate.

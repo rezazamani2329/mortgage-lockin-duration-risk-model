@@ -1,10 +1,10 @@
-"""Run the STACR waterfall and pricing handoff for every team scenario.
+"""Run the STACR waterfall and pricing handoff for every scenario.
 
 Usage from the repository root::
 
     python -m src.run_waterfall_pricing
 
-The command reads Haocheng's pool cash flows and Coco's rate paths, writes one
+The command reads the pool cash flows and the scenario rate paths, writes one
 long-form tranche cash-flow file per scenario, and creates a compact offered-
 class summary. Prices are scenario PVs at explicit discount-margin assumptions;
 they are not represented as observed market prices.

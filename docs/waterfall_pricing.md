@@ -76,7 +76,7 @@ The current collateral output defines `modification_losses` specifically as inte
 
 ### Pool snapshot date
 
-The projection uses the post-September (payment 7) loan-level tape, `data/raw/STACR_2026_DNA1_A1_Loan_Level_2026-09.xlsx`: Freddie Mac's Clarity loan-level disclosure (`26DNA1_20260901_lld.txt`) converted to the Bloomberg layout, 56,433 loans, $19,254,307,537.76. It matches Bloomberg CLP (`STACR_2026-DNA1_Bloomberg_CLP_2026-10-02.xlsx`, $19,254,308 thousand) and the pool implied by the M-1 September factor. The earlier Bloomberg tape ($19,443,046,983.78, 56,871 loans) is post-August (payment 6) and no longer used. `CURRENT_BALANCES` uses the September class factors validated by Haocheng Sun, with A-H as the residual. The starting Subordinate Percentage is 3.525005%, so the Minimum Credit Enhancement Test passes from month 1.
+The projection uses the post-September (payment 7) loan-level tape, `data/raw/STACR_2026_DNA1_A1_Loan_Level_2026-09.xlsx`: Freddie Mac's Clarity loan-level disclosure (`26DNA1_20260901_lld.txt`) converted to the Bloomberg layout, 56,433 loans, $19,254,307,537.76. It matches Bloomberg CLP (`STACR_2026-DNA1_Bloomberg_CLP_2026-10-02.xlsx`, $19,254,308 thousand) and the pool implied by the M-1 September factor. The earlier Bloomberg tape ($19,443,046,983.78, 56,871 loans) is post-August (payment 6) and no longer used. `CURRENT_BALANCES` uses the September class factors validated against Bloomberg, with A-H as the residual. The starting Subordinate Percentage is 3.525005%, so the Minimum Credit Enhancement Test passes from month 1.
 
 `collateral_projection.load_pool()` uses a tape saved with the snapshot month as is; `roll_forward_tape` applies only if an older tape is the newest in `data/raw/`. Against the interim roll-forward, the September tape moves offered-class WALs by at most 0.06 years and no offered class is written down in any scenario.
 
@@ -92,7 +92,7 @@ The payment-37 A-1 senior-principal priority is implemented. The separate Offere
 
 Prices are full (dirty) prices per 100 of current face, including accrued interest since September 25 (about 0.10 at valuation). Pricing utilities do not invent a market price. Bloomberg clean price, settlement date and/or observed discount margin are required before computing relative value.
 
-## Run the team scenarios
+## Run the scenarios
 
 From the repository root:
 
@@ -100,7 +100,7 @@ From the repository root:
 python -m src.run_waterfall_pricing
 ```
 
-This joins `outputs/tables/pool_cf_<scenario>.csv` to Coco's `data/scenarios/pricing_rates.csv`, starts at deal payment 8, and writes:
+This joins `outputs/tables/pool_cf_<scenario>.csv` to the `data/scenarios/pricing_rates.csv`, starts at deal payment 8, and writes:
 
 - `outputs/tables/waterfall_cf_<scenario>.csv`: auditable monthly cash flows for every reference tranche
 - `outputs/tables/waterfall_cashflows_all.csv`: the four waterfall files combined into one table

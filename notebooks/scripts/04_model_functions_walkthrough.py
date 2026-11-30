@@ -474,7 +474,7 @@ plt.tight_layout()
 # ---
 # ## 12 · `run_scenarios`: the same projection on several paths
 # 
-# Takes `{name: {"hpi": path, "rate": path}}` and returns `{name: table}`. These tables are what the waterfall consumes. The paths below are **placeholders** until Coco's scenarios are ready.
+# Takes `{name: {"hpi": path, "rate": path}}` and returns `{name: table}`. These tables are what the waterfall consumes. The paths below are **placeholders** until the scenarios are ready.
 
 # In[17]:
 
@@ -541,4 +541,4 @@ pd.DataFrame({name: {
 # 
 # **Main takeaway.** Calibrated on Freddie history, base-case credit losses on this pool are about 13× the placeholder estimate, because distressed sales lose far more than equity alone suggests. They still stay below the 1.90% subordination that protects the offered notes. The offered notes' main exposure remains **prepayment speed (timing and WAL)**.
 # 
-# **Limits to fix next.** (1) The scenario paths are placeholders until Coco's `scenarios.py` is ready, and today's PMMS (7.28%) is well above the 6.25% base path. (2) Underwater borrowers can still refinance in the model, which understates stress losses. (3) The fitted severity is steeper in LTV than the data (notebook 05).
+# **Limits to fix next.** (1) The scenario paths are placeholders until the `scenarios.py` is ready, and today's PMMS (7.28%) is well above the 6.25% base path. (2) Underwater borrowers can still refinance in the model, which understates stress losses. (3) The fitted severity is steeper in LTV than the data (notebook 05).

@@ -1,4 +1,4 @@
-# Handoff: collateral cash flows for the waterfall (Reza → Smarajit)
+# Handoff: collateral cash flows for the waterfall (collateral model → waterfall)
 
 ## Files
 
@@ -6,8 +6,8 @@
 |---|---|
 | Monthly pool cash flows, one file per scenario | `outputs/tables/pool_cf_{good,base,moderate,severe}.csv` (same data as `outputs/pool_cf_*.parquet`) |
 | Scenario summary (CPR, end balance, losses) | `outputs/tables/scenario_summary.csv` |
-| SOFR coupons and discount factors (Coco) | `data/scenarios/pricing_rates.csv` |
-| Scenario paths (Coco) | `data/scenarios/scenarios.csv` |
+| SOFR coupons and discount factors | `data/scenarios/pricing_rates.csv` |
+| Scenario paths | `data/scenarios/scenarios.csv` |
 | How the numbers are produced | `notebooks/03_collateral_projection.ipynb`, `notebooks/08_export_results.ipynb` |
 
 Regenerate everything with `python -m src.export_results` after any input changes.
@@ -29,7 +29,7 @@ Regenerate everything with `python -m src.export_results` after any input change
 Identity each month: `ending = beginning − scheduled_principal − prepayments − defaults`.
 Cumulative net loss for the triggers = cumulative `losses` / cut-off balance **$22,781,151,551.84**.
 
-## Scenarios (Coco, as of 2026-10-03)
+## Scenarios (as of 2026-10-03)
 
 | | mortgage rate month 12 → 53 | HPI by 2031 | loss % of cut-off |
 |---|---|---|---|

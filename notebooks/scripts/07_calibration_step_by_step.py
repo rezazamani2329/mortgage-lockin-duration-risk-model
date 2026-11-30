@@ -381,7 +381,7 @@ pd.DataFrame({"calibrate()": allp, "in PARAMS (rounded)": now}).round(4)
 # **Q&A · `calibrate`**
 # 
 # **Q: Why are the fitted values written into `PARAMS` instead of being recalculated each run?**
-# A: So the model runs without the Freddie data (which teammates may not have) and so results don't change silently. Re-running notebook 05 or this one re-checks them.
+# A: So the model runs without the Freddie data (which other users may not have) and so results don't change silently. Re-running notebook 05 or this one re-checks them.
 # 
 # **Q: When should the calibration be redone?**
 # A: When new performance data arrives, when the model's form changes (for example adding a negative-equity block on refinancing), or for a sensitivity check (such as fitting only post-2013 data).

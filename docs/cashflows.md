@@ -44,7 +44,7 @@ Notes on the table:
 
 ## Current balances (after the Sep 2026 payment)
 
-The waterfall starts from the post-September pool ($19,254,307,537.76, the September loan-level tape; Bloomberg CLP reports $19,254,308k), so it needs today's tranche balances, not the closing ones. Haocheng Sun validated the offered-class factors against Bloomberg PDI. The M-1 balance previously used the August factor; the table below uses the September 2026 factor. H twins use the same factor as their offered class, and A-H is the residual that makes the complete stack equal the current pool.
+The waterfall starts from the post-September pool ($19,254,307,537.76, the September loan-level tape; Bloomberg CLP reports $19,254,308k), so it needs today's tranche balances, not the closing ones. The offered-class factors were validated against Bloomberg PDI. The M-1 balance previously used the August factor; the table below uses the September 2026 factor. H twins use the same factor as their offered class, and A-H is the residual that makes the complete stack equal the current pool.
 
 | Class | Original ($) | Current ($) | Factor |
 |---|---|---|---|

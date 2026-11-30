@@ -54,7 +54,7 @@ pool = pd.read_parquet(clean.PROCESSED / "stacr_dna1.parquet")
 pool.head()
 
 
-# **Result · Cleaning.** `clean.py` picked the newest tape, `STACR_2026_DNA1_A1_Loan_Level_2026-09.xlsx` (the post-September pool, converted by Smarajit from Freddie's Clarity loan-level file into the Bloomberg layout), and wrote `data/processed/stacr_dna1.parquet`: **56,433 loans, $19.25bn** ($19,254,307,537.76, matching the Bloomberg CLP). Every row with a Loan ID was kept (no duplicates, no zero balances). The cleaned table adds `dq_bucket` (0 = current), `ever_dq`, and `weight` (each loan's share of pool balance). The only cleaning issue flagged is **8 loans with status codes the map does not cover** (see section 4).
+# **Result · Cleaning.** `clean.py` picked the newest tape, `STACR_2026_DNA1_A1_Loan_Level_2026-09.xlsx` (the post-September pool, converted from Freddie's Clarity loan-level file into the Bloomberg layout), and wrote `data/processed/stacr_dna1.parquet`: **56,433 loans, $19.25bn** ($19,254,307,537.76, matching the Bloomberg CLP). Every row with a Loan ID was kept (no duplicates, no zero balances). The cleaned table adds `dq_bucket` (0 = current), `ever_dq`, and `weight` (each loan's share of pool balance). The only cleaning issue flagged is **8 loans with status codes the map does not cover** (see section 4).
 
 # ## 2. Pool summary (balance-weighted)
 

@@ -272,7 +272,7 @@ Each month, in order: defaults (default rate × performing balance), scheduled a
 then prepayments (SMM × remaining balance). Output per scenario, months 1–53
 (`outputs/tables/pool_cf_<scenario>.csv`): beginning balance, scheduled principal,
 prepayments, credit events, losses, modification losses, distressed balance and ending
-balance. Column definitions: `outputs/HANDOFF_SMARAJIT.md`.
+balance. Column definitions: `outputs/HANDOFF_waterfall.md`.
 
 ### 7.7 Waterfall (`src/waterfall.py`, `src/run_waterfall_pricing.py`)
 Implements the PPM rules from payment 8 onward: bottom-up loss allocation with each offered
@@ -520,7 +520,7 @@ companion page for this repo; they use the same September-tape outputs.
 ├── outputs/
 │   ├── tables/       # all result CSVs
 │   ├── figures/      # all PNG figures
-│   └── pool_cf_*.parquet, HANDOFF_SMARAJIT.md
+│   └── pool_cf_*.parquet, HANDOFF_waterfall.md
 ├── src/              # model code
 └── tests/            # pytest suite
 ```

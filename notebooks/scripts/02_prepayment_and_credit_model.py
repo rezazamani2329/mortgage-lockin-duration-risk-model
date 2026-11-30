@@ -19,7 +19,7 @@
 # 6. **Severity** (`credit_model.calculate_loss_severity`): STACR is an **actual-loss** deal (PPM p. 172, 184), so there is no fixed severity. Loss = balance + 19 months of missed interest + 10% liquidation costs − distressed sale proceeds (property value × HPI × (1 − 48% discount)) − mortgage insurance (only for LTV > 80, so none in STACR DNA1).
 # 7. **Modification loss** (`credit_model.modification_loss`): a modified loan's rate cut is a loss under STACR (PPM p. 84-85).
 # 
-# The scenario paths below are **placeholders** until Coco's `src/scenarios.py` is ready. The model parameters (the `PARAMS` dicts) are **fitted on Freddie Mac loan-level history** in notebook 05.
+# The scenario paths below are **placeholders** until the `src/scenarios.py` is ready. The model parameters (the `PARAMS` dicts) are **fitted on Freddie Mac loan-level history** in notebook 05.
 
 # In[1]:
 
@@ -132,7 +132,7 @@ print(mdr)
 
 # ## Step 3 · Prepayment: refi incentive and the S-curve
 # 
-# Placeholder flat rate path until Coco's `scenarios.py` is ready. Replace with her paths.
+# Placeholder flat rate path until the `scenarios.py` is ready. Replace with the scenario paths.
 
 # In[6]:
 
@@ -203,7 +203,7 @@ if curve:
 # In[8]:
 
 
-hpi_paths = {                                     # placeholders until Coco delivers
+hpi_paths = {                                     # placeholders until the scenario paths are ready
     "good":     np.linspace(1.00, 1.25, N_MONTHS + 1),
     "base":     np.linspace(1.00, 1.15, N_MONTHS + 1),
     "moderate": np.linspace(1.00, 0.90, N_MONTHS + 1),

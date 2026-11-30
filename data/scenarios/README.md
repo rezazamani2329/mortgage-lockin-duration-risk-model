@@ -1,4 +1,4 @@
-# Scenario paths (Coco)
+# Scenario paths
 
 Drop `scenarios.csv` here. When it exists, `collateral_projection.get_scenarios()` (and
 notebook 03) use it instead of the interim placeholder paths.

@@ -17,7 +17,7 @@
 # 
 # **Data.**
 # - STACR 2026-DNA1 reference-pool tape after the September 2026 payment (`data/raw/`, 56,433 loans, $19.25bn).
-# - Team scenario paths (`data/scenarios/scenarios.csv`, Coco) and SOFR/discounting paths (`pricing_rates.csv`).
+# - Scenario paths (`data/scenarios/scenarios.csv`) and SOFR/discounting paths (`pricing_rates.csv`).
 # - Bloomberg prices and WALs of October 2, 2026 (README section 8.3).
 # - Sections 6–8 only: the Freddie Mac Single-Family Loan-Level Dataset (licensed, local only, `data/raw/freddie_sf/`) and PMMS (`data/raw/MORTGAGE30US.csv`).
 # 
@@ -37,7 +37,7 @@
 
 # ## 1 · Setup
 # 
-# **What this cell does.** Finds the repository root (the folder that contains `src/`), loads the cleaned STACR tape with `collateral_projection.load_pool()` and the four team scenarios with `get_scenarios()`, and prints the pool size, the pool's average coupon and the market rate on the valuation date.
+# **What this cell does.** Finds the repository root (the folder that contains `src/`), loads the cleaned STACR tape with `collateral_projection.load_pool()` and the four scenarios with `get_scenarios()`, and prints the pool size, the pool's average coupon and the market rate on the valuation date.
 # 
 # If `data/processed/stacr_dna1.parquet` is missing, run `python -m src.clean` first (it reads the tape in `data/raw/`).
 
@@ -160,7 +160,7 @@ for g_name, g in lk.LOCKIN_CASES.items():
 
 # ## 4 · Team scenarios with vs. without lock-in
 # 
-# **What this cell does.** Runs the full pipeline (collateral projection → Smarajit's waterfall → pricing) for the four team scenarios (good, base, moderate, severe) and three lock-in strengths. It reports:
+# **What this cell does.** Runs the full pipeline (collateral projection → the waterfall → pricing) for the four scenarios (good, base, moderate, severe) and three lock-in strengths. It reports:
 # 1. the pool's average CPR to the 2031 call;
 # 2. the WAL of each offered class, next to Bloomberg's WAL;
 # 3. in the base case, the discount margin (DM) an investor earns by buying at the Bloomberg ask price.
@@ -194,7 +194,7 @@ display(dm[list(lk.LOCKIN_CASES)].rename_axis("base: DM at Bloomberg ask (bp)"))
 # A: A-1 pays down on a fixed schedule set in the deal documents (the A-1 reduction schedule), so its timing does not depend on prepayment speed in these scenarios.
 # 
 # **Q: Why does lock-in matter so little here?**
-# A: Look at the rate path. In Coco's scenarios the mortgage rate falls well below the DNA1 coupons before the call, so most loans move *into* the money and refinance. Once a loan is in the money, its gap is zero and lock-in does nothing. Lock-in can only matter on paths where rates stay high, which is section 5.
+# A: Look at the rate path. In the scenarios the mortgage rate falls well below the DNA1 coupons before the call, so most loans move *into* the money and refinance. Once a loan is in the money, its gap is zero and lock-in does nothing. Lock-in can only matter on paths where rates stay high, which is section 5.
 
 # ## 5 · Lock-in when rates do not fall
 # 

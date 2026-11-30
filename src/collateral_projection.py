@@ -1,6 +1,6 @@
 """Monthly reference-pool projection: the handoff from the collateral model to the waterfall.
 
-Owner: Reza. Consumer: src/waterfall.py (Smarajit) only needs the table returned by
+Consumer: src/waterfall.py only needs the table returned by
 project_pool; it does not need to know how CPR or defaults were modeled.
 
 Design decisions to make:
@@ -195,7 +195,7 @@ PMMS_TODAY = 7.28   # Freddie PMMS 30y, Oct 2026 (FRED MORTGAGE30US); interim ba
 
 
 def placeholder_scenarios(n_months: int = 53) -> dict:
-    """INTERIM paths until Coco's scenario file arrives: flat mortgage rate, HPI growing at
+    """INTERIM paths until the scenario file arrives: flat mortgage rate, HPI growing at
     a constant monthly rate to its end level. Base starts from today's PMMS."""
     paths = {               # (HPI at end of horizon, 30y mortgage rate %)
         "good":     (1.25, PMMS_TODAY - 1.00),   # rally and strong prices: fast prepay, few losses
@@ -208,7 +208,7 @@ def placeholder_scenarios(n_months: int = 53) -> dict:
 
 
 def load_scenarios(path: Path = SCENARIO_CSV, n_months: int = None) -> dict:
-    """Read scenario paths from a CSV (Coco's file) in the format
+    """Read scenario paths from a CSV (the file) in the format
 
         scenario,month,mortgage_rate,hpi_index
         base,0,7.28,100.0
@@ -257,7 +257,7 @@ def load_scenarios(path: Path = SCENARIO_CSV, n_months: int = None) -> dict:
 
 
 def get_scenarios(n_months: int = None) -> dict:
-    """Coco's scenarios from data/scenarios/scenarios.csv if present, else the interim paths."""
+    """the scenarios from data/scenarios/scenarios.csv if present, else the interim paths."""
     if SCENARIO_CSV.exists():
         paths = load_scenarios(SCENARIO_CSV, n_months)
         if set(paths) != {"good", "base", "moderate", "severe"}:

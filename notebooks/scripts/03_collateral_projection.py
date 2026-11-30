@@ -3,7 +3,7 @@
 
 # # 03_collateral_projection · Pool projection & scenarios: the handoff to the waterfall
 # 
-# **Purpose.** Project the whole STACR reference pool month by month to the Feb 2031 call (53 months) under several scenarios, and produce the table that Smarajit's `src/waterfall.py` consumes. His waterfall only needs this table, not how CPR or defaults were modeled.
+# **Purpose.** Project the whole STACR reference pool month by month to the Feb 2031 call (53 months) under several scenarios, and produce the table that the `src/waterfall.py` consumes. The waterfall only needs this table, not how CPR or defaults were modeled.
 # 
 # **Process (`src/collateral_projection.py`).**
 # 1. **Scheduled principal**: level-pay amortization. Payment = B·r / (1 − (1+r)⁻ⁿ), and principal = payment − B·r. Checked by hand: $300k, 6.75%, 342 months gives month-1 principal of $290.46.
@@ -14,7 +14,7 @@
 #    4. *Credit events*: loans whose 19-month lag ends leave the pool, and **loss** = balance × severity at that month's HPI. Loans already 60+ days delinquent or in bankruptcy/foreclosure on the tape start in the pipeline and liquidate in month 9.
 # 
 #    Balance identity: ending = beginning − scheduled − prepayments − credit events (checked every month).
-# 3. **`run_scenarios`** on `get_scenarios()`: Coco's paths from `data/scenarios/scenarios.csv` when that file exists, otherwise **interim** good / base / moderate / severe paths built around today's PMMS of 7.28% (see `data/scenarios/README.md` for the file format).
+# 3. **`run_scenarios`** on `get_scenarios()`: the paths from `data/scenarios/scenarios.csv` when that file exists, otherwise **interim** good / base / moderate / severe paths built around today's PMMS of 7.28% (see `data/scenarios/README.md` for the file format).
 # 4. **Figure 3** and a summary of cumulative losses against the tranche attachment points.
 # 5. **Save** each scenario's table to `outputs/pool_cf_<scenario>.parquet` for the waterfall.
 # 
@@ -78,7 +78,7 @@ print('output columns:', cp.COLUMNS)
 # **Q&A · Loading the pool**
 # 
 # **Q: Why use the full pool here rather than a sample?**
-# A: This notebook produces the cash flows that Smarajit's waterfall allocates to A-1, M-1 and M-2. They must add up to the real reference pool (the post-September $19.25bn from the September tape), so all 56,433 loans are projected. The code is vectorized, so a 53-month projection still takes about a second.
+# A: This notebook produces the cash flows that the waterfall allocates to A-1, M-1 and M-2. They must add up to the real reference pool (the post-September $19.25bn from the September tape), so all 56,433 loans are projected. The code is vectorized, so a 53-month projection still takes about a second.
 # 
 # **Q: What are the output columns for?**
 # A: `scheduled_principal` + `prepayments` + `defaults` (balance leaving through credit events) are the principal flows; `losses` drive write-downs; `modification_losses` cut tranche interest; `distressed_balance` feeds the Delinquency Test; `beginning_balance`/`ending_balance` let the waterfall check the Senior Percentage and the clean-up call.
@@ -141,20 +141,20 @@ if cf is not None:
 
 # ## Step 3 · Scenarios
 # 
-# Placeholder paths; swap in Coco's from `src/scenarios.py`.
+# Placeholder paths; swap in the from `src/scenarios.py`.
 
 # In[6]:
 
 
-# Coco's paths from data/scenarios/scenarios.csv if that file exists, otherwise the
+# the paths from data/scenarios/scenarios.csv if that file exists, otherwise the
 # interim paths built around today's PMMS (cp.placeholder_scenarios)
 scenarios = cp.get_scenarios(N_MONTHS)
-print("source:", "Coco's scenarios.csv" if cp.SCENARIO_CSV.exists() else "interim placeholder paths")
+print("source:", "the scenarios.csv" if cp.SCENARIO_CSV.exists() else "interim placeholder paths")
 print(pd.DataFrame({k: {"mortgage rate (%)": v["rate"][0], "HPI at month 53": v["hpi"][-1]} for k, v in scenarios.items()}).T.round(3))
 results = try_run(cp.run_scenarios, pool, scenarios, N_MONTHS)
 
 
-# **Result · Scenarios (Coco's `scenarios.csv`).** `get_scenarios` found Coco's file in `data/scenarios/`, built by `python -m src.scenarios --download` from FRED data as of 2026-10-03. All four paths start at today's PMMS of **7.28%**:
+# **Result · Scenarios (the `scenarios.csv`).** `get_scenarios` found the file in `data/scenarios/`, built by `python -m src.scenarios --download` from FRED data as of 2026-10-03. All four paths start at today's PMMS of **7.28%**:
 # 
 # | scenario | how it's built | mortgage rate, month 12 → 53 | HPI by Feb 2031 |
 # |---|---|---|---|
@@ -167,14 +167,14 @@ results = try_run(cp.run_scenarios, pool, scenarios, N_MONTHS)
 
 # **Q&A · Scenarios**
 # 
-# **Q: How did Coco build the paths?**
+# **Q: How were the scenario paths built?**
 # A: She fits a simple time-series model (AR(1) for each of short rate, 2-year and 10-year Treasury, mortgage spread and HPI growth) on monthly FRED data from 2000, simulates 20,000 joint paths by resampling historical shocks in 6-month blocks, and averages the paths in an HPI-percentile band for good and base. Moderate and severe replay actual historical 53-month windows (the 2006–2011 housing bust), re-anchored to today's rates.
 # 
 # **Q: Why do rates fall in every scenario, even base?**
 # A: The model pulls rates back toward their long-run average since 2000 (around 5.5–6% for mortgages). Starting from 7.28%, that means a gradual decline, which matters a lot for prepayment because the pool's coupon is 6.76%.
 # 
 # **Q: What about the 22-day first month?**
-# A: Coco's month 1 runs from today (Oct 3) to the first payment date (Oct 25). The collateral model applies a full month's prepayment and default rates, which overstates month-1 flows by about 8 days' worth, roughly 2% of a year's activity. It's small, but worth fixing if Smarajit's waterfall uses exact accrual days.
+# A: the month 1 runs from today (Oct 3) to the first payment date (Oct 25). The collateral model applies a full month's prepayment and default rates, which overstates month-1 flows by about 8 days' worth, roughly 2% of a year's activity. It's small, but worth fixing if the waterfall uses exact accrual days.
 
 # ### Figure 3 · Projected reference-pool balance
 
@@ -187,7 +187,7 @@ if results:
     plt.xlabel("month"); plt.ylabel("pool balance ($bn)"); plt.legend()
 
 
-# **Result · Figure 3 (pool balance, Coco's scenarios).**
+# **Result · Figure 3 (pool balance, the scenarios).**
 # 
 # | | month 12 | month 24 | month 36 | month 53 | half paid down by |
 # |---|---|---|---|---|---|
@@ -201,7 +201,7 @@ if results:
 # **Q&A · Figure 3, pool balance**
 # 
 # **Q: Why does the curve bend down later in the projection?**
-# A: Rates in Coco's paths fall below the pool's 6.76% average coupon in years 3–4, so refinancing switches on and CPR rises from about 10% to about 25%.
+# A: Rates in the paths fall below the pool's 6.76% average coupon in years 3–4, so refinancing switches on and CPR rises from about 10% to about 25%.
 # 
 # **Q: Why does severe end with a smaller pool than moderate?**
 # A: Severe's rates fall further (to 5.4% vs 5.9%), so more borrowers who still have equity refinance late in the horizon, and more loans also leave through liquidation. The model still lets underwater borrowers refinance, which flatters this.
@@ -220,7 +220,7 @@ if results:
     } for name, df in results.items()}))
 
 
-# **Result · Losses vs the tranche stack (Coco's scenarios).** Cumulative losses (good / base / moderate / severe) are **$46.4mm / $50.3mm / $68.6mm / $84.6mm**, or **0.204% / 0.221% / 0.301% / 0.371%** of the $22.78bn cut-off balance.
+# **Result · Losses vs the tranche stack (the scenarios).** Cumulative losses (good / base / moderate / severe) are **$46.4mm / $50.3mm / $68.6mm / $84.6mm**, or **0.204% / 0.221% / 0.301% / 0.371%** of the $22.78bn cut-off balance.
 # - The first-loss piece **B-3H covers 0–0.25%**: good and base stay inside it, while **moderate and severe go into B-2H**, by about $12mm and $28mm.
 # - The offered **M-2B (attaching at 1.90%), M-1 and A-1 still take no write-downs**; the severe loss is about a fifth of M-2B's attachment point.
 # - About $23–26mm of each scenario's loss comes from loans already seriously delinquent on the September tape, so it's locked in whatever the scenario.
@@ -236,9 +236,9 @@ if results:
 # A: Severe losses are 0.371% of cut-off. They use all of B-3H and about 0.12% (≈$28mm) of B-2H. The offered notes sit behind 1.90% of subordination, about 5.1× the severe loss.
 # 
 # **Q: How do these compare with the interim flat-7.28% paths?**
-# A: Very close in the stress cases (moderate 0.301% vs 0.305%, severe 0.371% vs 0.358%) and a bit lower in base (0.221% vs 0.248%), because Coco's base has stronger house prices (+22% vs +13%) and falling rates that let loans pay off before they can default.
+# A: Very close in the stress cases (moderate 0.301% vs 0.305%, severe 0.371% vs 0.358%) and a bit lower in base (0.221% vs 0.248%), because the base has stronger house prices (+22% vs +13%) and falling rates that let loans pay off before they can default.
 
-# ## Step 4 · Save the handoff for Smarajit
+# ## Step 4 · Save the handoff for the waterfall
 
 # In[9]:
 
@@ -250,22 +250,22 @@ if results:
     print("saved to", out_dir)
 
 
-# **Result · Saved.** Four files are in `outputs/`: `pool_cf_good.parquet`, `pool_cf_base.parquet`, `pool_cf_moderate.parquet` and `pool_cf_severe.parquet`, each with 53 rows and the 10 agreed columns, now built from Coco's scenarios. `python -m src.export_results` writes the same tables as CSV in `outputs/tables/`. These are what Smarajit's waterfall reads; for discounting and SOFR coupons he should use Coco's `data/scenarios/pricing_rates.csv`.
+# **Result · Saved.** Four files are in `outputs/`: `pool_cf_good.parquet`, `pool_cf_base.parquet`, `pool_cf_moderate.parquet` and `pool_cf_severe.parquet`, each with 53 rows and the 10 agreed columns, now built from the scenarios. `python -m src.export_results` writes the same tables as CSV in `outputs/tables/`. These are what the waterfall reads; for discounting and SOFR coupons it should use the `data/scenarios/pricing_rates.csv`.
 
 # **Q&A · Saving the handoff**
 # 
 # **Q: Why parquet files, and why are they gitignored?**
-# A: Parquet keeps exact numeric types and loads instantly in pandas. The tables are built from licensed Bloomberg data, so they stay local (`outputs/` is gitignored) and teammates regenerate them by running this notebook.
+# A: Parquet keeps exact numeric types and loads instantly in pandas. The tables are built from licensed Bloomberg data, so they stay local (`outputs/` is gitignored) and users regenerate them by running this notebook.
 # 
-# **Q: How will Smarajit use them?**
+# **Q: How will the waterfall use them?**
 # A: Scheduled principal + prepayments make up the deal's Stated Principal, which the waterfall splits between the senior and subordinate shares. `losses` become tranche write-downs from the bottom up. `modification_losses` reduce junior interest. `distressed_balance` and cumulative losses drive the Delinquency and Cumulative Net Loss tests.
 
-# ## Results and takeaways (fitted parameters, Coco's scenarios)
+# ## Results and takeaways (fitted parameters, the scenarios)
 # 
 # - **The table is consistent**: the balance identity holds every month, and month 1 starts at the post-September **$19,254,307,537.76** from the September loan tape.
-# - **Prepayment starts slow and speeds up**: year-1 CPR is about **8–11%** (the pool is out of the money at 7.28%), rising to about **24–27%** by year 4 as Coco's rates drift down toward 5.4–5.9%.
+# - **Prepayment starts slow and speeds up**: year-1 CPR is about **8–11%** (the pool is out of the money at 7.28%), rising to about **24–27%** by year 4 as the rates drift down toward 5.4–5.9%.
 # - **Pool runoff to the Feb 2031 call**: **$6.83bn / $7.33bn / $9.30bn / $7.17bn** (good / base / moderate / severe).
 # - **Credit events**: $51.9mm of loans already seriously delinquent liquidate in month 9 (a $23–26mm loss). New defaults start liquidating after the fitted 19-month lag.
 # - **Losses**: **0.204% / 0.221% / 0.301% / 0.371%** of cut-off. Good and base stay inside **B-3H (0–0.25%)**; moderate and severe reach **B-2H**. **A-1, M-1 and M-2 take no write-downs**: M-2B needs cumulative losses above 1.90%, about 5.1× the severe case.
 # 
-# **What this means and what's next.** The offered notes remain well protected against credit loss. Their main risk is timing: slow paydown in the first two years (extension), then faster paydown as rates fall. Next: (1) Smarajit runs the waterfall on these tables, discounting with Coco's `pricing_rates.csv`; (2) handle the 22-day first period exactly; (3) add a negative-equity block on refinancing, which matters for the severe path where rates fall while prices drop.
+# **What this means and what's next.** The offered notes remain well protected against credit loss. Their main risk is timing: slow paydown in the first two years (extension), then faster paydown as rates fall. Next: (1) run the waterfall on these tables, discounting with the `pricing_rates.csv`; (2) handle the 22-day first period exactly; (3) add a negative-equity block on refinancing, which matters for the severe path where rates fall while prices drop.
